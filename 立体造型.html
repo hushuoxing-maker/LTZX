@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>立体造型文化墙设计智能体 · 提示词生成器（金属 · 木材 · 浮雕 · 多层次）</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #3d424a;
+            font-family: 'Microsoft YaHei', 'PingFang SC', 'Helvetica Neue', 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        .agent-card {
+            max-width: 1600px;
+            width: 100%;
+            background: #f8f6f2;
+            border-radius: 60px 60px 40px 40px;
+            box-shadow: 0 40px 70px -20px #282e36, 0 0 0 1px rgba(160, 150, 140, 0.5) inset;
+            overflow: hidden;
+        }
+
+        /* 头部 — 立体造型文化墙设计智能体 */
+        .agent-header {
+            background: #3a506b;  /* 深蓝灰，现代感 */
+            padding: 32px 50px 24px 50px;
+            border-bottom: 6px solid #c0b7a8;  /* 金属色点缀 */
+        }
+
+        .agent-title {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .agent-title h1 {
+            font-size: 38px;
+            font-weight: 500;
+            color: #ffffff;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .agent-tag {
+            background: #c0b7a8;
+            color: #2a3b50;
+            font-size: 20px;
+            font-weight: 700;
+            padding: 10px 30px;
+            border-radius: 60px;
+            letter-spacing: 2px;
+        }
+
+        .agent-sub {
+            font-size: 20px;
+            color: #d9e2ec;
+            font-weight: 300;
+            margin-top: 12px;
+            border-left: 4px solid #c0b7a8;
+            padding-left: 24px;
+        }
+
+        /* 双栏主体 */
+        .workspace {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        /* 左侧输入区 — 空间信息 */
+        .input-panel {
+            flex: 1.2;
+            min-width: 450px;
+            background: #ffffff;
+            padding: 48px 42px;
+            border-right: 1px solid #ddd6cd;
+        }
+
+        .input-panel h2 {
+            font-size: 32px;
+            font-weight: 500;
+            color: #2a3b50;
+            margin-bottom: 16px;
+            border-bottom: 3px solid #c0b7a8;
+            padding-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 32px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 20px;
+            font-weight: 600;
+            color: #3a5068;
+            margin-bottom: 12px;
+            letter-spacing: 0.8px;
+        }
+
+        .input-group input, .input-group textarea {
+            width: 100%;
+            padding: 18px 24px;
+            font-size: 18px;
+            background: #fafafa;
+            border: 2px solid #ddd6cd;
+            border-radius: 20px;
+            transition: 0.2s;
+            color: #333333;
+            font-weight: 400;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .input-group input:focus, .input-group textarea:focus {
+            border-color: #9e8f7a;
+            outline: none;
+            box-shadow: 0 0 0 5px rgba(158, 143, 122, 0.2);
+        }
+
+        .input-group textarea {
+            min-height: 240px;
+            line-height: 1.7;
+        }
+
+        .helper-note {
+            background: #f0eae2;
+            border-radius: 18px;
+            padding: 22px 26px;
+            margin: 40px 0 28px;
+            font-size: 17px;
+            color: #2a3b50;
+            border-left: 10px solid #9e8f7a;
+        }
+
+        .helper-note p {
+            margin: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .generate-btn {
+            background: #3a506b;
+            border: none;
+            width: 100%;
+            padding: 26px 18px;
+            font-size: 32px;
+            font-weight: 600;
+            color: #ffffff;
+            letter-spacing: 6px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+            border-bottom: 5px solid #c0b7a8;
+            margin-top: 30px;
+        }
+
+        .generate-btn:hover {
+            background: #2a3f58;
+            transform: translateY(-3px);
+            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        /* 右侧输出区 — 10组立体造型文化墙话题词 */
+        .output-panel {
+            flex: 2;
+            background: #f0eae2;
+            padding: 48px 42px;
+            max-height: 950px;
+            overflow-y: auto;
+        }
+
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .output-header h2 {
+            font-size: 32px;
+            font-weight: 500;
+            color: #2a3b50;
+        }
+
+        .count-badge {
+            background: #c0b7a8;
+            color: #2a3b50;
+            font-size: 22px;
+            font-weight: 700;
+            padding: 8px 30px;
+            border-radius: 40px;
+        }
+
+        .prompt-list {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .prompt-card {
+            background: #ffffffec;
+            backdrop-filter: blur(2px);
+            border: 1px solid #ddd6cd;
+            border-radius: 28px;
+            padding: 26px 30px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.04);
+            transition: 0.2s;
+            font-size: 18px;
+            line-height: 1.7;
+            color: #333333;
+            letter-spacing: 0.3px;
+            position: relative;
+        }
+
+        .prompt-card:hover {
+            background: #ffffff;
+            border-color: #9e8f7a;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        .prompt-index {
+            display: inline-block;
+            background: #3a506b;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 18px;
+            padding: 5px 18px;
+            border-radius: 40px;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .prompt-text {
+            font-weight: 400;
+            margin-bottom: 15px;
+        }
+
+        .copy-btn {
+            background: #c0b7a8;
+            color: #2a3b50;
+            border: none;
+            border-radius: 30px;
+            padding: 10px 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #9e8f7a;
+            margin-top: 5px;
+        }
+
+        .copy-btn:hover {
+            background: #9e8f7a;
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+        }
+
+        .copy-btn.copied {
+            background: #4caf50;
+            color: white;
+            border-color: #388e3c;
+        }
+
+        .footer-note {
+            margin-top: 35px;
+            font-size: 18px;
+            color: #7e8b9a;
+            text-align: right;
+            border-top: 2px dashed #c0b7a8;
+            padding-top: 22px;
+        }
+
+        /* 占位提示 */
+        .placeholder-prompt {
+            color: #9aa9b8;
+            font-style: italic;
+            background: #ece4db;
+            border-radius: 24px;
+            padding: 30px;
+            text-align: center;
+            font-size: 22px;
+            border: 2px dashed #9e8f7a;
+        }
+    </style>
+</head>
+<body>
+    <div class="agent-card">
+        <!-- 头部：立体造型文化墙设计智能体 -->
+        <div class="agent-header">
+            <div class="agent-title">
+                <h1>立体造型文化墙设计智能体</h1>
+                <span class="agent-tag">金属字 · 浮雕 · 镂空 · 多层次结构</span>
+            </div>
+            <div class="agent-sub">专注于企业/校园/商业空间/展厅 · 金属/木材/塑料立体造型 · 空间感强</div>
+        </div>
+
+        <!-- 左右工作区 -->
+        <div class="workspace">
+            <!-- 左侧输入：空间信息 -->
+            <div class="input-panel">
+                <h2>🎨 输入空间信息</h2>
+                
+                <div class="input-group">
+                    <label>空间类型</label>
+                    <input type="text" id="spaceType" placeholder="例：企业大厅 / 展厅 / 会议室" value="企业总部大厅">
+                </div>
+
+                <div class="input-group">
+                    <label>文化墙主题</label>
+                    <input type="text" id="theme" placeholder="例：匠心筑梦 · 立体未来" value="匠心筑梦 · 立体未来">
+                </div>
+
+                <div class="input-group">
+                    <label>📋 文化墙内容 (文字、图案、标识、图像、装饰元素及互动设计等)</label>
+                    <textarea id="content" rows="12">固定标题区：企业精神 · 立体呈现
+立体字内容：企业名称 · 核心价值观 · 愿景使命 · 品牌口号
+图案元素：企业LOGO立体造型 · 抽象几何图形 · 品牌图腾浮雕
+图像内容：团队剪影浮雕 · 发展历程立体时间轴 · 产品轮廓造型
+装饰元素：多层次背景板 · 镂空金属板 · 木质格栅 · 立体块状构成
+互动设计：可旋转立体模块 · 触摸感应发光字 · 立体拼图装置
+材质搭配：拉丝不锈钢字 · 原木立体字 · 亚克力发光字 · 铜质浮雕</textarea>
+                </div>
+
+                <div class="helper-note">
+                    <p>✔ 输出10组独立立体造型文化墙AI话题词，每组以“文化墙正面完全展示。”结尾</p>
+                    <p>✔ 正面垂直视角 · 方正平面墙体 · 真实空间 · 金属/木材/塑料立体造型 · 多层次结构</p>
+                    <p>✔ 强调立体感 · 层次分明 · 材质碰撞 · 每组带复制按钮</p>
+                </div>
+
+                <button class="generate-btn" id="generateBtn">生 成 10 组 话 题 词</button>
+            </div>
+
+            <!-- 右侧输出区：10组立体造型文化墙提示词 -->
+            <div class="output-panel" id="outputPanel">
+                <div class="output-header">
+                    <h2>即梦AI · 立体造型文化墙话题词</h2>
+                    <span class="count-badge" id="countDisplay">0 / 10</span>
+                </div>
+                <div class="prompt-list" id="promptList">
+                    <!-- 初始占位 -->
+                    <div class="placeholder-prompt">
+                        输入空间信息并点击生成，将出现10组专业立体造型文化墙提示词<br>
+                        <span style="font-size: 16px; opacity: 0.7;">(正面完全展示 · 金属/木材/浮雕 · 多层次结构)</span>
+                    </div>
+                </div>
+                <div class="footer-note">
+                    ⚡ 每组均为完整一句或多句连续描述 · 点击复制按钮即可粘贴到即梦AI
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // 获取DOM元素
+            const spaceTypeInput = document.getElementById('spaceType');
+            const themeInput = document.getElementById('theme');
+            const contentInput = document.getElementById('content');
+            const generateBtn = document.getElementById('generateBtn');
+            const promptListDiv = document.getElementById('promptList');
+            const countDisplay = document.getElementById('countDisplay');
+
+            // 清空并显示加载状态
+            function setLoading() {
+                promptListDiv.innerHTML = `<div class="placeholder-prompt">⏳ 正在生成10组立体造型文化墙话题词，请稍候...</div>`;
+                countDisplay.innerText = '0 / 10';
+            }
+
+            // 复制功能
+            function setupCopyButtons() {
+                document.querySelectorAll('.copy-btn').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        const promptText = this.getAttribute('data-prompt');
+                        navigator.clipboard.writeText(promptText).then(() => {
+                            // 显示复制成功状态
+                            const originalText = this.innerHTML;
+                            this.innerHTML = '✓ 已复制';
+                            this.classList.add('copied');
+                            
+                            setTimeout(() => {
+                                this.innerHTML = originalText;
+                                this.classList.remove('copied');
+                            }, 2000);
+                        }).catch(err => {
+                            alert('复制失败，请手动复制');
+                        });
+                    });
+                });
+            }
+
+            // 核心生成函数：根据输入产生10组立体造型文化墙提示词
+            function generatePrompts(spaceType, theme, content) {
+                // 将内文按行拆分，提取关键描述
+                const lines = content.split('\n').filter(line => line.trim() !== '');
+                
+                // 提取各板块描述
+                const fixedTitle = lines.find(l => l.includes('固定标题')) || '固定标题区：企业精神 · 立体呈现';
+                const text3d = lines.find(l => l.includes('立体字内容')) || '立体字内容：企业名称 · 核心价值观 · 愿景使命';
+                const pattern = lines.find(l => l.includes('图案元素')) || '图案元素：企业LOGO立体造型 · 抽象几何图形';
+                const image = lines.find(l => l.includes('图像内容')) || '图像内容：团队剪影浮雕 · 发展历程立体时间轴';
+                const decor = lines.find(l => l.includes('装饰元素')) || '装饰元素：多层次背景板 · 镂空金属板 · 木质格栅';
+                const interactive = lines.find(l => l.includes('互动设计')) || '互动设计：可旋转立体模块 · 触摸感应发光字';
+                const material = lines.find(l => l.includes('材质搭配')) || '材质搭配：拉丝不锈钢字 · 原木立体字 · 亚克力发光字';
+
+                // 10种不同的立体造型组合
+                const structureSet = [
+                    '采用多层次背景板，第一层深色木质格栅，第二层镂空金属板，第三层拉丝不锈钢立体字凸出，形成丰富层次',
+                    '中心区域设置大型铜质浮雕LOGO，周围环绕原木立体字，底部亚克力发光字衬托，嵌入式灯带洗墙',
+                    '几何块状立体构成墙面，不同厚度的木块与金属块穿插，文字以立体金属字镶嵌其中，光影变化丰富',
+                    '镂空金属板叠加在木饰面上，立体字穿过镂空部分凸出，背后透光，形成虚实对比',
+                    '波浪形木质格栅背景，不锈钢立体字悬浮安装，底部LED灯带勾勒轮廓，层次分明',
+                    '浮雕式时间轴贯穿墙面，立体年份数字与事件文字凸出，配以不同材质质感',
+                    '立体模块化设计，每个模块为独立几何体，表面印制不同内容，模块间留白，可旋转互动',
+                    '多层亚克力板叠加，每层雕刻不同图案，立体字贯穿多层，形成纵深视觉效果',
+                    '金属网板与实木块结合，立体字采用背光设计，镂空部分透出背后光影',
+                    '水泥质感背景，不锈钢立体字与铜质浮雕穿插，局部木质点缀，现代工业感'
+                ];
+
+                const layoutSet = [
+                    '采用中心放射式布局，中央大型立体LOGO，四周辐射立体字与浮雕图案，层次分明',
+                    '采用左中右三列布局，左侧立体文字块，中部浮雕图案，右侧立体时间轴，背景多层次',
+                    '采用上下分区布局，上方大型立体标题，下方分为三个立体模块展示不同内容',
+                    '采用不对称布局，左侧立体造型密集，右侧留白与单个立体字形成对比',
+                    '采用网格状布局，每个网格内为独立立体模块，模块厚度不同形成层次',
+                    '采用环绕式布局，中心留白，四周立体元素环绕，形成视觉聚焦',
+                    '采用阶梯式布局，从左至右立体厚度递增，形成节奏感',
+                    '采用飘带式立体造型，曲线贯穿墙面，立体字沿飘带分布',
+                    '采用放射状布局，立体元素从中心向四周发散，厚度递减',
+                    '采用阵列式布局，相同立体单元重复排列，形成秩序感'
+                ];
+
+                const spaceSet = [
+                    '企业总部大厅正立面',
+                    '品牌展厅核心展墙',
+                    '高层会议室背景墙',
+                    '企业文化长廊起点',
+                    '贵宾接待室视觉中心',
+                    '多功能厅入口墙面',
+                    '产品展示区背景墙',
+                    '办公区形象墙',
+                    '公共空间艺术墙',
+                    '展览中心序厅'
+                ];
+
+                const prompts = [];
+
+                for (let i = 0; i < 10; i++) {
+                    const space = spaceSet[i % spaceSet.length];
+                    const structure = structureSet[i % structureSet.length];
+                    const layout = layoutSet[i % layoutSet.length];
+
+                    let prompt = '';
+                    
+                    // 三种句式变化
+                    if (i % 3 === 0) {
+                        prompt = `在${spaceType}的${space}中，一面方正垂直的立体造型文化墙采用${structure}的立体结构，${layout}，以正面视角完整呈现。墙面左上角设置固定标题区“${theme}”以立体金属字突出，${fixedTitle}采用多层叠加工艺。${text3d}以不同厚度立体字呈现，${pattern}采用浮雕工艺，${image}以剪影浮雕形式展现，${decor}作为背景层次，${interactive}嵌入墙面，${material}体现材质对比。所有文字均为清晰中文简体，立体字层级分明，留白舒适，嵌入式灯带与射灯营造丰富光影，整体设计立体感强、层次丰富、高级可落地。文化墙正面完全展示。`;
+                    } else if (i % 3 === 1) {
+                        prompt = `位于${spaceType}${space}的一面完整垂直文化墙，选用${structure}的立体结构，${layout}，采用正视角无透视构图。墙面作为立体造型展示区，顶部设置立体发光主题“${theme}”，${fixedTitle}采用多层工艺。${text3d}以立体金属字呈现，${pattern}浮雕工艺，${image}剪影造型，${decor}背景层次，${interactive}互动模块，${material}材质搭配。立体字与浮雕层次分明，射灯与灯带结合营造立体光影，材质体现现代工艺感，整体设计立体层次强、可落地实施。文化墙正面完全展示。`;
+                    } else {
+                        prompt = `在${spaceType}的${space}中，一面方正平整的立体造型文化墙以${structure}构成，${layout}，正面垂直视角构图。左上固定主题“${theme}”以立体发光字突出，${fixedTitle}区域采用多层工艺。${text3d}立体字凸出，${pattern}浮雕装饰，${image}剪影造型，${decor}背景层次，${interactive}互动设计，${material}材质对比。所有文字清晰中文，立体字层级分明，留白合理，边框采用金属收边，嵌入式灯带与射灯营造立体光影，整体设计立体感强、材质丰富、专业可落地。文化墙正面完全展示。`;
+                    }
+
+                    // 确保结尾
+                    if (!prompt.endsWith('文化墙正面完全展示。')) {
+                        prompt = prompt.trim() + '文化墙正面完全展示。';
+                    }
+                    
+                    prompts.push(prompt);
+                }
+                return prompts;
+            }
+
+            // 渲染提示词列表（带复制按钮）
+            function renderPrompts(prompts) {
+                if (!prompts || prompts.length === 0) {
+                    promptListDiv.innerHTML = `<div class="placeholder-prompt">无法生成，请检查输入内容</div>`;
+                    countDisplay.innerText = '0 / 10';
+                    return;
+                }
+
+                let html = '';
+                prompts.forEach((prompt, idx) => {
+                    // 转义双引号
+                    const escapedPrompt = prompt.replace(/"/g, '&quot;');
+                    html += `
+                        <div class="prompt-card">
+                            <div class="prompt-index">第 ${idx+1} 组 · 正面立体墙</div>
+                            <div class="prompt-text">${prompt}</div>
+                            <button class="copy-btn" data-prompt="${escapedPrompt}">📋 复制提示词</button>
+                        </div>
+                    `;
+                });
+                promptListDiv.innerHTML = html;
+                countDisplay.innerText = `${prompts.length} / 10`;
+                
+                // 设置复制按钮事件
+                setupCopyButtons();
+            }
+
+            // 生成并显示
+            function handleGenerate() {
+                const spaceType = spaceTypeInput.value.trim() || '企业总部大厅';
+                const theme = themeInput.value.trim() || '匠心筑梦 · 立体未来';
+                let content = contentInput.value.trim();
+                if (content === '') {
+                    content = `固定标题区：企业精神 · 立体呈现
+立体字内容：企业名称 · 核心价值观 · 愿景使命 · 品牌口号
+图案元素：企业LOGO立体造型 · 抽象几何图形 · 品牌图腾浮雕
+图像内容：团队剪影浮雕 · 发展历程立体时间轴 · 产品轮廓造型
+装饰元素：多层次背景板 · 镂空金属板 · 木质格栅 · 立体块状构成
+互动设计：可旋转立体模块 · 触摸感应发光字 · 立体拼图装置
+材质搭配：拉丝不锈钢字 · 原木立体字 · 亚克力发光字 · 铜质浮雕`;
+                }
+
+                setLoading();
+
+                setTimeout(() => {
+                    try {
+                        const prompts = generatePrompts(spaceType, theme, content);
+                        renderPrompts(prompts);
+                    } catch (e) {
+                        promptListDiv.innerHTML = `<div class="placeholder-prompt">生成出错，请稍后重试</div>`;
+                        countDisplay.innerText = '0 / 10';
+                        console.error(e);
+                    }
+                }, 120);
+            }
+
+            // 绑定点击事件
+            generateBtn.addEventListener('click', handleGenerate);
+
+            // 页面加载后自动生成一组示例
+            window.addEventListener('load', () => {
+                setTimeout(() => {
+                    handleGenerate();
+                }, 100);
+            });
+        })();
+    </script>
+</body>
+</html>
