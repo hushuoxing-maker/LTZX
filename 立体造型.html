@@ -1,558 +1,982 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>立体造型文化墙设计智能体 · 提示词生成器（金属 · 木材 · 浮雕 · 多层次）</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>古月ai智能体-立体文化墙设计提示词</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-        body {
-            background: #3d424a;
-            font-family: 'Microsoft YaHei', 'PingFang SC', 'Helvetica Neue', 'Segoe UI', Roboto, sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 30px 20px;
-        }
+    :root {
+      --primary: #0284C7;
+      --primary-light: #38BDF8;
+      --primary-dark: #0369A1;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --bg-dark: #0F172A;
+      --bg-card: #1E293B;
+      --bg-item: #1F2937;
+      --text-primary: #FFFFFF;
+      --text-secondary: #94A3B8;
+      --border: rgba(148, 163, 184, 0.1);
+    }
 
-        .agent-card {
-            max-width: 1600px;
-            width: 100%;
-            background: #f8f6f2;
-            border-radius: 60px 60px 40px 40px;
-            box-shadow: 0 40px 70px -20px #282e36, 0 0 0 1px rgba(160, 150, 140, 0.5) inset;
-            overflow: hidden;
-        }
+    html, body {
+      height: 100%;
+    }
 
-        /* 头部 — 立体造型文化墙设计智能体 */
-        .agent-header {
-            background: #3a506b;  /* 深蓝灰，现代感 */
-            padding: 32px 50px 24px 50px;
-            border-bottom: 6px solid #c0b7a8;  /* 金属色点缀 */
-        }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "思源黑体", sans-serif;
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 50%, #0F172A 100%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      padding: 20px 0 100px;
+      position: relative;
+    }
 
-        .agent-title {
-            display: flex;
-            align-items: center;
-            gap: 18px;
-            flex-wrap: wrap;
-        }
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: radial-gradient(circle at 20% 50%, rgba(2, 132, 199, 0.05) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: -1;
+    }
 
-        .agent-title h1 {
-            font-size: 38px;
-            font-weight: 500;
-            color: #ffffff;
-            letter-spacing: 2px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
-        }
+    .header {
+      text-align: center;
+      padding: 48px 20px 32px;
+    }
 
-        .agent-tag {
-            background: #c0b7a8;
-            color: #2a3b50;
-            font-size: 20px;
-            font-weight: 700;
-            padding: 10px 30px;
-            border-radius: 60px;
-            letter-spacing: 2px;
-        }
+    .header h1 {
+      font-size: clamp(24px, 6vw, 36px);
+      font-weight: 700;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #38BDF8 0%, #06B6D4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.5px;
+    }
 
-        .agent-sub {
-            font-size: 20px;
-            color: #d9e2ec;
-            font-weight: 300;
-            margin-top: 12px;
-            border-left: 4px solid #c0b7a8;
-            padding-left: 24px;
-        }
+    .header .subtitle {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
 
-        /* 双栏主体 */
-        .workspace {
-            display: flex;
-            flex-wrap: wrap;
-        }
+    .header .feature-badge {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #10B981;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      margin-top: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
 
-        /* 左侧输入区 — 空间信息 */
-        .input-panel {
-            flex: 1.2;
-            min-width: 450px;
-            background: #ffffff;
-            padding: 48px 42px;
-            border-right: 1px solid #ddd6cd;
-        }
+    .input-section {
+      max-width: 920px;
+      margin: 0 auto 32px;
+      padding: 0 20px;
+    }
 
-        .input-panel h2 {
-            font-size: 32px;
-            font-weight: 500;
-            color: #2a3b50;
-            margin-bottom: 16px;
-            border-bottom: 3px solid #c0b7a8;
-            padding-bottom: 20px;
-        }
+    .input-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s ease;
+    }
 
-        .input-group {
-            margin-bottom: 32px;
-        }
+    .input-wrap:hover {
+      border-color: rgba(2, 132, 199, 0.3);
+      box-shadow: 0 20px 60px rgba(2, 132, 199, 0.1);
+    }
 
-        .input-group label {
-            display: block;
-            font-size: 20px;
-            font-weight: 600;
-            color: #3a5068;
-            margin-bottom: 12px;
-            letter-spacing: 0.8px;
-        }
+    .input-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
 
-        .input-group input, .input-group textarea {
-            width: 100%;
-            padding: 18px 24px;
-            font-size: 18px;
-            background: #fafafa;
-            border: 2px solid #ddd6cd;
-            border-radius: 20px;
-            transition: 0.2s;
-            color: #333333;
-            font-weight: 400;
-            resize: vertical;
-            font-family: inherit;
-        }
+    .form-control {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
 
-        .input-group input:focus, .input-group textarea:focus {
-            border-color: #9e8f7a;
-            outline: none;
-            box-shadow: 0 0 0 5px rgba(158, 143, 122, 0.2);
-        }
+    .form-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
 
-        .input-group textarea {
-            min-height: 240px;
-            line-height: 1.7;
-        }
+    .input-box,
+    .input-textarea {
+      padding: 13px 16px;
+      font-size: 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.5);
+      color: var(--text-primary);
+      font-family: inherit;
+      transition: all 0.3s ease;
+    }
 
-        .helper-note {
-            background: #f0eae2;
-            border-radius: 18px;
-            padding: 22px 26px;
-            margin: 40px 0 28px;
-            font-size: 17px;
-            color: #2a3b50;
-            border-left: 10px solid #9e8f7a;
-        }
+    .input-box:focus,
+    .input-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: rgba(15, 23, 42, 0.8);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.1);
+    }
 
-        .helper-note p {
-            margin: 8px 0;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
+    .input-textarea {
+      min-height: 120px;
+      resize: vertical;
+      max-height: 300px;
+      line-height: 1.6;
+    }
 
-        .generate-btn {
-            background: #3a506b;
-            border: none;
-            width: 100%;
-            padding: 26px 18px;
-            font-size: 32px;
-            font-weight: 600;
-            color: #ffffff;
-            letter-spacing: 6px;
-            border-radius: 60px;
-            cursor: pointer;
-            transition: 0.2s;
-            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
-            border-bottom: 5px solid #c0b7a8;
-            margin-top: 30px;
-        }
+    .char-count {
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-align: right;
+      margin-top: 4px;
+    }
 
-        .generate-btn:hover {
-            background: #2a3f58;
-            transform: translateY(-3px);
-            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.25);
-        }
+    .button-group {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      margin-top: 20px;
+    }
 
-        /* 右侧输出区 — 10组立体造型文化墙话题词 */
-        .output-panel {
-            flex: 2;
-            background: #f0eae2;
-            padding: 48px 42px;
-            max-height: 950px;
-            overflow-y: auto;
-        }
+    @media (max-width: 640px) {
+      .button-group {
+        grid-template-columns: 1fr;
+      }
+    }
 
-        .output-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-        }
+    .btn {
+      padding: 14px 24px;
+      font-size: 15px;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
 
-        .output-header h2 {
-            font-size: 32px;
-            font-weight: 500;
-            color: #2a3b50;
-        }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: white;
+      width: 100%;
+      box-shadow: 0 10px 30px rgba(2, 132, 199, 0.2);
+    }
 
-        .count-badge {
-            background: #c0b7a8;
-            color: #2a3b50;
-            font-size: 22px;
-            font-weight: 700;
-            padding: 8px 30px;
-            border-radius: 40px;
-        }
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 40px rgba(2, 132, 199, 0.3);
+    }
 
-        .prompt-list {
-            display: flex;
-            flex-direction: column;
-            gap: 24px;
-        }
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(0);
+    }
 
-        .prompt-card {
-            background: #ffffffec;
-            backdrop-filter: blur(2px);
-            border: 1px solid #ddd6cd;
-            border-radius: 28px;
-            padding: 26px 30px;
-            box-shadow: 0 6px 18px rgba(0,0,0,0.04);
-            transition: 0.2s;
-            font-size: 18px;
-            line-height: 1.7;
-            color: #333333;
-            letter-spacing: 0.3px;
-            position: relative;
-        }
+    .btn-secondary {
+      background: rgba(2, 132, 199, 0.15);
+      color: var(--primary-light);
+      border: 1px solid rgba(2, 132, 199, 0.3);
+      padding: 12px 16px;
+      font-size: 14px;
+    }
 
-        .prompt-card:hover {
-            background: #ffffff;
-            border-color: #9e8f7a;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
-        }
+    .btn-secondary:hover {
+      background: rgba(2, 132, 199, 0.25);
+    }
 
-        .prompt-index {
-            display: inline-block;
-            background: #3a506b;
-            color: #ffffff;
-            font-weight: 600;
-            font-size: 18px;
-            padding: 5px 18px;
-            border-radius: 40px;
-            margin-bottom: 15px;
-            letter-spacing: 1px;
-        }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
 
-        .prompt-text {
-            font-weight: 400;
-            margin-bottom: 15px;
-        }
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
 
-        .copy-btn {
-            background: #c0b7a8;
-            color: #2a3b50;
-            border: none;
-            border-radius: 30px;
-            padding: 10px 25px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: 0.2s;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            border: 1px solid #9e8f7a;
-            margin-top: 5px;
-        }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
 
-        .copy-btn:hover {
-            background: #9e8f7a;
-            color: #ffffff;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
-        }
+    .result-section {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
 
-        .copy-btn.copied {
-            background: #4caf50;
-            color: white;
-            border-color: #388e3c;
-        }
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding: 0 4px;
+    }
 
-        .footer-note {
-            margin-top: 35px;
-            font-size: 18px;
-            color: #7e8b9a;
-            text-align: right;
-            border-top: 2px dashed #c0b7a8;
-            padding-top: 22px;
-        }
+    .result-title {
+      font-size: 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
 
-        /* 占位提示 */
-        .placeholder-prompt {
-            color: #9aa9b8;
-            font-style: italic;
-            background: #ece4db;
-            border-radius: 24px;
-            padding: 30px;
-            text-align: center;
-            font-size: 22px;
-            border: 2px dashed #9e8f7a;
-        }
-    </style>
+    .result-count {
+      background: rgba(2, 132, 199, 0.15);
+      border: 1px solid rgba(2, 132, 199, 0.3);
+      color: var(--primary-light);
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .result-item {
+      background: var(--bg-item);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-item::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--primary), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .result-item:hover {
+      border-color: rgba(2, 132, 199, 0.3);
+      background: rgba(31, 41, 55, 0.9);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(2, 132, 199, 0.1);
+    }
+
+    .result-item:hover::before {
+      opacity: 1;
+    }
+
+    .result-number {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--primary-light);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    .result-text {
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--text-primary);
+      word-break: break-word;
+      overflow-wrap: break-word;
+      min-height: 140px;
+      padding: 14px;
+      background: rgba(15, 23, 42, 0.3);
+      border-radius: 8px;
+      cursor: text;
+      user-select: text;
+      transition: all 0.3s;
+    }
+
+    .result-text:hover {
+      background: rgba(2, 132, 199, 0.08);
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 8px;
+      justify-self: end;
+      margin-top: 8px;
+    }
+
+    .btn-copy,
+    .btn-delete {
+      flex: 1;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid rgba(2, 132, 199, 0.3);
+      background: rgba(2, 132, 199, 0.1);
+      color: var(--primary-light);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-family: inherit;
+    }
+
+    .btn-copy:hover {
+      background: rgba(2, 132, 199, 0.2);
+      border-color: rgba(2, 132, 199, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .btn-copy.copied {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--success);
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-delete {
+      background: rgba(239, 68, 68, 0.1);
+      color: #FCA5A5;
+      border-color: rgba(239, 68, 68, 0.2);
+    }
+
+    .btn-delete:hover {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .batch-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-batch {
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 10px;
+      border: 1px solid rgba(2, 132, 199, 0.3);
+      background: rgba(2, 132, 199, 0.1);
+      color: var(--primary-light);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-family: inherit;
+    }
+
+    .btn-batch:hover {
+      background: rgba(2, 132, 199, 0.2);
+      border-color: rgba(2, 132, 199, 0.5);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(2, 132, 199, 0.15);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--bg-item);
+      color: var(--text-primary);
+      padding: 14px 20px;
+      border-radius: 10px;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-left: 3px solid var(--success);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      animation: slideIn 0.3s ease-out;
+      z-index: 1000;
+      max-width: 400px;
+    }
+
+    .toast.error {
+      border-left-color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    .toast.warning {
+      border-left-color: var(--warning);
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(420px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideOut {
+      to {
+        transform: translateX(420px);
+        opacity: 0;
+      }
+    }
+
+    .toast.hide {
+      animation: slideOut 0.3s ease-out forwards;
+    }
+
+    #copyBuffer {
+      position: absolute;
+      left: -9999px;
+      top: -9999px;
+    }
+
+    @media (max-width: 640px) {
+      .result-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .toast {
+        right: 12px;
+        left: 12px;
+        bottom: 12px;
+      }
+    }
+  </style>
 </head>
 <body>
-    <div class="agent-card">
-        <!-- 头部：立体造型文化墙设计智能体 -->
-        <div class="agent-header">
-            <div class="agent-title">
-                <h1>立体造型文化墙设计智能体</h1>
-                <span class="agent-tag">金属字 · 浮雕 · 镂空 · 多层次结构</span>
-            </div>
-            <div class="agent-sub">专注于企业/校园/商业空间/展厅 · 金属/木材/塑料立体造型 · 空间感强</div>
+  <textarea id="copyBuffer"></textarea>
+
+  <div class="header">
+    <h1>🏛 古月ai智能体-立体文化墙设计生成器</h1>
+    <p class="subtitle">专业立体造型文化墙设计，支持金属字、木质结构、浮雕镂空等材料工艺</p>
+    <div class="feature-badge">✓ 20组独特方案 | 专业级提示词</div>
+  </div>
+
+  <div class="input-section">
+    <div class="input-wrap">
+      <div class="input-group">
+        <div class="form-control">
+          <label class="form-label" for="spaceInput">空间类型</label>
+          <input
+            id="spaceInput"
+            class="input-box"
+            type="text"
+            placeholder="例如：企业总部前厅、校园走廊、社区中心、展览空间"
+            maxlength="100"
+          />
         </div>
 
-        <!-- 左右工作区 -->
-        <div class="workspace">
-            <!-- 左侧输入：空间信息 -->
-            <div class="input-panel">
-                <h2>🎨 输入空间信息</h2>
-                
-                <div class="input-group">
-                    <label>空间类型</label>
-                    <input type="text" id="spaceType" placeholder="例：企业大厅 / 展厅 / 会议室" value="企业总部大厅">
-                </div>
-
-                <div class="input-group">
-                    <label>文化墙主题</label>
-                    <input type="text" id="theme" placeholder="例：匠心筑梦 · 立体未来" value="匠心筑梦 · 立体未来">
-                </div>
-
-                <div class="input-group">
-                    <label>📋 文化墙内容 (文字、图案、标识、图像、装饰元素及互动设计等)</label>
-                    <textarea id="content" rows="12">固定标题区：企业精神 · 立体呈现
-立体字内容：企业名称 · 核心价值观 · 愿景使命 · 品牌口号
-图案元素：企业LOGO立体造型 · 抽象几何图形 · 品牌图腾浮雕
-图像内容：团队剪影浮雕 · 发展历程立体时间轴 · 产品轮廓造型
-装饰元素：多层次背景板 · 镂空金属板 · 木质格栅 · 立体块状构成
-互动设计：可旋转立体模块 · 触摸感应发光字 · 立体拼图装置
-材质搭配：拉丝不锈钢字 · 原木立体字 · 亚克力发光字 · 铜质浮雕</textarea>
-                </div>
-
-                <div class="helper-note">
-                    <p>✔ 输出10组独立立体造型文化墙AI话题词，每组以“文化墙正面完全展示。”结尾</p>
-                    <p>✔ 正面垂直视角 · 方正平面墙体 · 真实空间 · 金属/木材/塑料立体造型 · 多层次结构</p>
-                    <p>✔ 强调立体感 · 层次分明 · 材质碰撞 · 每组带复制按钮</p>
-                </div>
-
-                <button class="generate-btn" id="generateBtn">生 成 10 组 话 题 词</button>
-            </div>
-
-            <!-- 右侧输出区：10组立体造型文化墙提示词 -->
-            <div class="output-panel" id="outputPanel">
-                <div class="output-header">
-                    <h2>即梦AI · 立体造型文化墙话题词</h2>
-                    <span class="count-badge" id="countDisplay">0 / 10</span>
-                </div>
-                <div class="prompt-list" id="promptList">
-                    <!-- 初始占位 -->
-                    <div class="placeholder-prompt">
-                        输入空间信息并点击生成，将出现10组专业立体造型文化墙提示词<br>
-                        <span style="font-size: 16px; opacity: 0.7;">(正面完全展示 · 金属/木材/浮雕 · 多层次结构)</span>
-                    </div>
-                </div>
-                <div class="footer-note">
-                    ⚡ 每组均为完整一句或多句连续描述 · 点击复制按钮即可粘贴到即梦AI
-                </div>
-            </div>
+        <div class="form-control">
+          <label class="form-label" for="themeInput">文化墙主题</label>
+          <input
+            id="themeInput"
+            class="input-box"
+            type="text"
+            placeholder="例如：企业发展历程、校园文化建设、社区文明公约"
+            maxlength="100"
+          />
         </div>
+      </div>
+
+      <div class="form-control">
+        <label class="form-label" for="contentInput">内文内容</label>
+        <textarea
+          id="contentInput"
+          class="input-textarea"
+          placeholder="输入文化墙内容（文字、图案、标识等，将完整保留在提示词中）"
+          maxlength="500"
+        ></textarea>
+        <div class="char-count">
+          <span id="charCount">0</span> / 500 字符
+        </div>
+      </div>
+
+      <div class="button-group">
+        <button id="generateBtn" class="btn btn-primary" onclick="app.generate()">
+          <span>✨</span> 生成20组提示词
+        </button>
+        <button id="clearBtn" class="btn btn-secondary" onclick="app.clear()" style="display:none;">
+          清除
+        </button>
+      </div>
     </div>
+  </div>
 
-    <script>
-        (function() {
-            // 获取DOM元素
-            const spaceTypeInput = document.getElementById('spaceType');
-            const themeInput = document.getElementById('theme');
-            const contentInput = document.getElementById('content');
-            const generateBtn = document.getElementById('generateBtn');
-            const promptListDiv = document.getElementById('promptList');
-            const countDisplay = document.getElementById('countDisplay');
+  <div class="result-section">
+    <div id="resultWrap"></div>
+  </div>
 
-            // 清空并显示加载状态
-            function setLoading() {
-                promptListDiv.innerHTML = `<div class="placeholder-prompt">⏳ 正在生成10组立体造型文化墙话题词，请稍候...</div>`;
-                countDisplay.innerText = '0 / 10';
-            }
+  <script>
+    // ===== 立体文化墙设计配置 =====
+    const designConfigs = {
+      materials: [
+        "镀锌钢板焊接立体字",
+        "铸造铜合金浮雕块",
+        "天然木质喷漆厚板",
+        "聚氨酯泡沫雕刻造型",
+        "不锈钢镜面钻孔镂空",
+        "高密度PVC热弯立体字",
+        "铝合金喷塑框架结构",
+        "亚克力激光切割叠层板",
+        "硅胶模具浇注装饰元素",
+        "陶土浮雕手工制作板",
+        "冷轧钢板折弯焊接",
+        "黄铜压铸铸造工艺",
+        "樱桃木质雕刻板",
+        "EPS泡沫高温烘烤",
+        "钛合金机械加工件",
+        "环氧树脂浇注透光块",
+        "瓷砖马赛克拼贴墙",
+        "玻璃纤维增强塑料",
+        "混凝土水泥预制板",
+        "皮革面料装饰贴膜"
+      ],
 
-            // 复制功能
-            function setupCopyButtons() {
-                document.querySelectorAll('.copy-btn').forEach(btn => {
-                    btn.addEventListener('click', function(e) {
-                        const promptText = this.getAttribute('data-prompt');
-                        navigator.clipboard.writeText(promptText).then(() => {
-                            // 显示复制成功状态
-                            const originalText = this.innerHTML;
-                            this.innerHTML = '✓ 已复制';
-                            this.classList.add('copied');
-                            
-                            setTimeout(() => {
-                                this.innerHTML = originalText;
-                                this.classList.remove('copied');
-                            }, 2000);
-                        }).catch(err => {
-                            alert('复制失败，请手动复制');
-                        });
-                    });
-                });
-            }
+      crafts: [
+        "采用氩弧焊接与拉丝打磨工艺",
+        "镜面抛光处理与防指纹涂层",
+        "激光镂空与边缘倒角处理",
+        "手工锻造与热处理强化",
+        "三维CNC雕刻与精细打磨",
+        "浮雕喷漆与多层烤漆工艺",
+        "模具浇注与脱模精修",
+        "镀金镀银与铜材做旧",
+        "热风弯曲与精密组装",
+        "激光蚀刻与彩色上漆",
+        "电镀镍铬处理与拉丝",
+        "真空成形与UV印刷",
+        "手工雕凿与抛光",
+        "高温烧制与釉面处理",
+        "数控切割与精密焊接",
+        "喷砂处理与防护涂层",
+        "冷冲压与精密冲孔",
+        "热固化与层压工艺",
+        "化学腐蚀与线条雕刻",
+        "水刀切割与异型成形"
+      ],
 
-            // 核心生成函数：根据输入产生10组立体造型文化墙提示词
-            function generatePrompts(spaceType, theme, content) {
-                // 将内文按行拆分，提取关键描述
-                const lines = content.split('\n').filter(line => line.trim() !== '');
-                
-                // 提取各板块描述
-                const fixedTitle = lines.find(l => l.includes('固定标题')) || '固定标题区：企业精神 · 立体呈现';
-                const text3d = lines.find(l => l.includes('立体字内容')) || '立体字内容：企业名称 · 核心价值观 · 愿景使命';
-                const pattern = lines.find(l => l.includes('图案元素')) || '图案元素：企业LOGO立体造型 · 抽象几何图形';
-                const image = lines.find(l => l.includes('图像内容')) || '图像内容：团队剪影浮雕 · 发展历程立体时间轴';
-                const decor = lines.find(l => l.includes('装饰元素')) || '装饰元素：多层次背景板 · 镂空金属板 · 木质格栅';
-                const interactive = lines.find(l => l.includes('互动设计')) || '互动设计：可旋转立体模块 · 触摸感应发光字';
-                const material = lines.find(l => l.includes('材质搭配')) || '材质搭配：拉丝不锈钢字 · 原木立体字 · 亚克力发光字';
+      structures: [
+        "采用二层结构设计，主体字占比60%，背景板块占比40%",
+        "三层立体叠加，前层金属字、中层几何方块、后层留白背景",
+        "多层次组合构成，顶部标题占30%、中部图文占50%、底部品牌占20%",
+        "中心核心展示加两侧对称补充的对称结构",
+        "纵向堆叠式设计，上标题、中核心内容、下品牌标识",
+        "横向分割式布局，左标题、中图文、右装饰元素",
+        "立体网格框架，通过方形、圆形、线条等几何体组成",
+        "浮雕突出式表现，主要信息向前突出5-10厘米",
+        "镂空透光式设计，营造前后层次的深度感",
+        "螺旋递进式排列，视觉逐级递进、层次清晰",
+        "阶梯式递进布局，信息从上到下逐步展开",
+        "环形围绕式结构，中心LOGO周围环绕内容",
+        "Z字形阅读动线，视觉按照Z形流动",
+        "对角线斜向布置，打破单调感增强张力",
+        "网格式分割，通过等比例网格组织内容",
+        "双层叠加框架，底层背景加顶层内容",
+        "悬浮式装置结构，部分造型向外悬出",
+        "光影层次设计，通过遮挡产生阴影深度",
+        "变倾斜结构，倾斜角度增加视觉动感",
+        "分散式布置，多个独立元素自由组合"
+      ],
 
-                // 10种不同的立体造型组合
-                const structureSet = [
-                    '采用多层次背景板，第一层深色木质格栅，第二层镂空金属板，第三层拉丝不锈钢立体字凸出，形成丰富层次',
-                    '中心区域设置大型铜质浮雕LOGO，周围环绕原木立体字，底部亚克力发光字衬托，嵌入式灯带洗墙',
-                    '几何块状立体构成墙面，不同厚度的木块与金属块穿插，文字以立体金属字镶嵌其中，光影变化丰富',
-                    '镂空金属板叠加在木饰面上，立体字穿过镂空部分凸出，背后透光，形成虚实对比',
-                    '波浪形木质格栅背景，不锈钢立体字悬浮安装，底部LED灯带勾勒轮廓，层次分明',
-                    '浮雕式时间轴贯穿墙面，立体年份数字与事件文字凸出，配以不同材质质感',
-                    '立体模块化设计，每个模块为独立几何体，表面印制不同内容，模块间留白，可旋转互动',
-                    '多层亚克力板叠加，每层雕刻不同图案，立体字贯穿多层，形成纵深视觉效果',
-                    '金属网板与实木块结合，立体字采用背光设计，镂空部分透出背后光影',
-                    '水泥质感背景，不锈钢立体字与铜质浮雕穿插，局部木质点缀，现代工业感'
-                ];
+      lightings: [
+        "暖白色LED洗墙灯均匀照明，突出立体字投影效果",
+        "隐藏式顶部筒灯补光，立体感十足，阴影对比明显",
+        "背景冷白光加前景暖光组合，层次分明",
+        "线性LED灯条沿边框布置，强化造型轮廓",
+        "点阵式LED灯珠阵列，营造科技感与精细感",
+        "自然日光加环境光混合，真实还原施工效果",
+        "单侧主光与对侧补光，侧光强化立体质感",
+        "下方反向补光，消除阴影死角，细节完整呈现",
+        "RGB动态灯光设置，强调装饰元素",
+        "高显色指数LED照明，色彩还原精准无偏差",
+        "背光式透光照明，从背后透射光源",
+        "聚光筒灯精准打光，突出主体对象",
+        "环境光加重点补光的混合方案",
+        "顶部加侧面双向补光，立体感最强",
+        "暗部填充灯，消除死角阴影",
+        "渐变式色温照明，冷暖色过渡",
+        "高角度投射灯，营造戏剧效果",
+        "低角度逆光照射，产生轮廓光",
+        "漫反射柔光箱照明，光线均匀温和",
+        "多角度组合灯位，全方位立体呈现"
+      ],
 
-                const layoutSet = [
-                    '采用中心放射式布局，中央大型立体LOGO，四周辐射立体字与浮雕图案，层次分明',
-                    '采用左中右三列布局，左侧立体文字块，中部浮雕图案，右侧立体时间轴，背景多层次',
-                    '采用上下分区布局，上方大型立体标题，下方分为三个立体模块展示不同内容',
-                    '采用不对称布局，左侧立体造型密集，右侧留白与单个立体字形成对比',
-                    '采用网格状布局，每个网格内为独立立体模块，模块厚度不同形成层次',
-                    '采用环绕式布局，中心留白，四周立体元素环绕，形成视觉聚焦',
-                    '采用阶梯式布局，从左至右立体厚度递增，形成节奏感',
-                    '采用飘带式立体造型，曲线贯穿墙面，立体字沿飘带分布',
-                    '采用放射状布局，立体元素从中心向四周发散，厚度递减',
-                    '采用阵列式布局，相同立体单元重复排列，形成秩序感'
-                ];
+      colors: [
+        "高级灰加钢铁银，现代简约风格",
+        "企业蓝加铝合金银，商务专业气质",
+        "金色加黑色加白色，高端奢华感",
+        "原木色加深灰色，温暖沉稳",
+        "纯黑加烤白漆加铜金，对比明显",
+        "绿色加大地棕，生态自然风格",
+        "深蓝加金色亮点，传统文化气韵",
+        "白色主体加彩色点缀，清爽活力",
+        "黑加银加红，视觉冲击力强",
+        "灰白渐进加金属质感，高级克制",
+        "暗灰加亮银加蓝色，科技现代",
+        "棕色加象牙白加铜，古朴典雅",
+        "深红加金色加黑，庄严肃穆",
+        "绿灰色加木纹，生态和谐",
+        "纯白加铜色加黑，极简高级",
+        "蓝灰加珍珠白加金，沉稳优雅",
+        "橙色加深灰加白，活力现代",
+        "深棕加米白加铜，温暖高级",
+        "草绿加灰黑加金，清新专业",
+        "深紫加银色加白，神秘优雅"
+      ],
 
-                const spaceSet = [
-                    '企业总部大厅正立面',
-                    '品牌展厅核心展墙',
-                    '高层会议室背景墙',
-                    '企业文化长廊起点',
-                    '贵宾接待室视觉中心',
-                    '多功能厅入口墙面',
-                    '产品展示区背景墙',
-                    '办公区形象墙',
-                    '公共空间艺术墙',
-                    '展览中心序厅'
-                ];
+      typography: [
+        "标题字号48-60厘米、副标题24-36厘米、正文12-18厘米，层级清晰",
+        "标题加粗黑体、副标题常规、正文细体，字重对比明显",
+        "所有文字为清晰可读的简体中文，严格遵循排版规范",
+        "字间距15-20毫米、行距40-50毫米，排版舒适有呼吸感",
+        "主标题居中对齐，副标题与正文左对齐，视觉秩序清晰",
+        "文字采用黑体或宋体，笔画饱满、易于辨识",
+        "禁止使用过小字号、禁止密集堆叠、禁止乱码错别字",
+        "标题与正文色彩形成对比，凸显信息层级",
+        "所有中文字体完整清晰，无模糊、无歪斜、无变形",
+        "排版构图均衡，留白充足，信息阅读顺序清晰",
+        "粗细变化明确，最粗不超过最细的3倍",
+        "标题字间距扩大30%，增强视觉冲击力",
+        "竖排排列居中、横排排列左对齐的混合方案",
+        "正文行长不超过30字，确保可读性",
+        "标点符号统一使用简体中文标点",
+        "重点词汇加粗或改色突出，引导视线",
+        "字体尺寸差别设置，确保明确的层级",
+        "段落间距1.5倍行距，增强段落感",
+        "标题下方留白至少30毫米，形成视觉停顿",
+        "正文采用黑体或黑体加衬线混合搭配"
+      ]
+    };
 
-                const prompts = [];
+    // ===== 复制管理器 =====
+    const copyManager = {
+      async useClipboardAPI(text) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (err) {
+          console.warn('Clipboard API failed:', err);
+          return false;
+        }
+      },
 
-                for (let i = 0; i < 10; i++) {
-                    const space = spaceSet[i % spaceSet.length];
-                    const structure = structureSet[i % structureSet.length];
-                    const layout = layoutSet[i % layoutSet.length];
+      useExecCommand(text) {
+        try {
+          const textarea = document.getElementById('copyBuffer');
+          textarea.value = text;
+          textarea.select();
+          textarea.setSelectionRange(0, text.length);
+          const success = document.execCommand('copy');
+          textarea.value = '';
+          return success;
+        } catch (err) {
+          console.warn('ExecCommand failed:', err);
+          return false;
+        }
+      },
 
-                    let prompt = '';
-                    
-                    // 三种句式变化
-                    if (i % 3 === 0) {
-                        prompt = `在${spaceType}的${space}中，一面方正垂直的立体造型文化墙采用${structure}的立体结构，${layout}，以正面视角完整呈现。墙面左上角设置固定标题区“${theme}”以立体金属字突出，${fixedTitle}采用多层叠加工艺。${text3d}以不同厚度立体字呈现，${pattern}采用浮雕工艺，${image}以剪影浮雕形式展现，${decor}作为背景层次，${interactive}嵌入墙面，${material}体现材质对比。所有文字均为清晰中文简体，立体字层级分明，留白舒适，嵌入式灯带与射灯营造丰富光影，整体设计立体感强、层次丰富、高级可落地。文化墙正面完全展示。`;
-                    } else if (i % 3 === 1) {
-                        prompt = `位于${spaceType}${space}的一面完整垂直文化墙，选用${structure}的立体结构，${layout}，采用正视角无透视构图。墙面作为立体造型展示区，顶部设置立体发光主题“${theme}”，${fixedTitle}采用多层工艺。${text3d}以立体金属字呈现，${pattern}浮雕工艺，${image}剪影造型，${decor}背景层次，${interactive}互动模块，${material}材质搭配。立体字与浮雕层次分明，射灯与灯带结合营造立体光影，材质体现现代工艺感，整体设计立体层次强、可落地实施。文化墙正面完全展示。`;
-                    } else {
-                        prompt = `在${spaceType}的${space}中，一面方正平整的立体造型文化墙以${structure}构成，${layout}，正面垂直视角构图。左上固定主题“${theme}”以立体发光字突出，${fixedTitle}区域采用多层工艺。${text3d}立体字凸出，${pattern}浮雕装饰，${image}剪影造型，${decor}背景层次，${interactive}互动设计，${material}材质对比。所有文字清晰中文，立体字层级分明，留白合理，边框采用金属收边，嵌入式灯带与射灯营造立体光影，整体设计立体感强、材质丰富、专业可落地。文化墙正面完全展示。`;
-                    }
+      showManualCopy(text) {
+        const textarea = document.getElementById('copyBuffer');
+        textarea.value = text;
+        textarea.select();
+        textarea.setSelectionRange(0, text.length);
+        
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(textarea);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        
+        return true;
+      },
 
-                    // 确保结尾
-                    if (!prompt.endsWith('文化墙正面完全展示。')) {
-                        prompt = prompt.trim() + '文化墙正面完全展示。';
-                    }
-                    
-                    prompts.push(prompt);
-                }
-                return prompts;
-            }
+      async copy(text) {
+        const apiSuccess = await this.useClipboardAPI(text);
+        if (apiSuccess) {
+          return { success: true, method: 'clipboard-api' };
+        }
 
-            // 渲染提示词列表（带复制按钮）
-            function renderPrompts(prompts) {
-                if (!prompts || prompts.length === 0) {
-                    promptListDiv.innerHTML = `<div class="placeholder-prompt">无法生成，请检查输入内容</div>`;
-                    countDisplay.innerText = '0 / 10';
-                    return;
-                }
+        const execSuccess = this.useExecCommand(text);
+        if (execSuccess) {
+          return { success: true, method: 'exec-command' };
+        }
 
-                let html = '';
-                prompts.forEach((prompt, idx) => {
-                    // 转义双引号
-                    const escapedPrompt = prompt.replace(/"/g, '&quot;');
-                    html += `
-                        <div class="prompt-card">
-                            <div class="prompt-index">第 ${idx+1} 组 · 正面立体墙</div>
-                            <div class="prompt-text">${prompt}</div>
-                            <button class="copy-btn" data-prompt="${escapedPrompt}">📋 复制提示词</button>
-                        </div>
-                    `;
-                });
-                promptListDiv.innerHTML = html;
-                countDisplay.innerText = `${prompts.length} / 10`;
-                
-                // 设置复制按钮事件
-                setupCopyButtons();
-            }
+        this.showManualCopy(text);
+        return { success: false, method: 'manual', needsHelp: true };
+      }
+    };
 
-            // 生成并显示
-            function handleGenerate() {
-                const spaceType = spaceTypeInput.value.trim() || '企业总部大厅';
-                const theme = themeInput.value.trim() || '匠心筑梦 · 立体未来';
-                let content = contentInput.value.trim();
-                if (content === '') {
-                    content = `固定标题区：企业精神 · 立体呈现
-立体字内容：企业名称 · 核心价值观 · 愿景使命 · 品牌口号
-图案元素：企业LOGO立体造型 · 抽象几何图形 · 品牌图腾浮雕
-图像内容：团队剪影浮雕 · 发展历程立体时间轴 · 产品轮廓造型
-装饰元素：多层次背景板 · 镂空金属板 · 木质格栅 · 立体块状构成
-互动设计：可旋转立体模块 · 触摸感应发光字 · 立体拼图装置
-材质搭配：拉丝不锈钢字 · 原木立体字 · 亚克力发光字 · 铜质浮雕`;
-                }
+    // ===== 应用主程序 =====
+    const app = {
+      prompts: [],
 
-                setLoading();
+      validate() {
+        const space = this.trim('spaceInput');
+        const theme = this.trim('themeInput');
+        const content = this.trim('contentInput');
 
-                setTimeout(() => {
-                    try {
-                        const prompts = generatePrompts(spaceType, theme, content);
-                        renderPrompts(prompts);
-                    } catch (e) {
-                        promptListDiv.innerHTML = `<div class="placeholder-prompt">生成出错，请稍后重试</div>`;
-                        countDisplay.innerText = '0 / 10';
-                        console.error(e);
-                    }
-                }, 120);
-            }
+        if (!space) {
+          this.toast('请输入空间类型', 'error');
+          return false;
+        }
+        if (!theme) {
+          this.toast('请输入文化墙主题', 'error');
+          return false;
+        }
+        if (!content) {
+          this.toast('请输入内文内容', 'error');
+          return false;
+        }
+        return true;
+      },
 
-            // 绑定点击事件
-            generateBtn.addEventListener('click', handleGenerate);
+      generate() {
+        if (!this.validate()) return;
 
-            // 页面加载后自动生成一组示例
-            window.addEventListener('load', () => {
-                setTimeout(() => {
-                    handleGenerate();
-                }, 100);
-            });
-        })();
-    </script>
+        const btn = document.getElementById('generateBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span> 生成中...';
+
+        setTimeout(() => {
+          const space = this.trim('spaceInput');
+          const theme = this.trim('themeInput');
+          const content = this.trim('contentInput');
+
+          this.prompts = this.buildPrompts(space, theme, content);
+          this.render();
+
+          btn.disabled = false;
+          btn.innerHTML = '<span>✨</span> 生成20组提示词';
+          document.getElementById('clearBtn').style.display = 'inline-flex';
+
+          this.toast('✓ 已成功生成20组专业级提示词');
+        }, 400);
+      },
+
+      buildPrompts(space, theme, content) {
+        const prompts = [];
+
+        for (let i = 0; i < 20; i++) {
+          const material = designConfigs.materials[i % designConfigs.materials.length];
+          const craft = designConfigs.crafts[i % designConfigs.crafts.length];
+          const structure = designConfigs.structures[i % designConfigs.structures.length];
+          const lighting = designConfigs.lightings[i % designConfigs.lightings.length];
+          const color = designConfigs.colors[i % designConfigs.colors.length];
+          const typography = designConfigs.typography[i % designConfigs.typography.length];
+
+          const prompt = `${space}真实室内空间，${theme}立体文化墙，采用${material}，${craft}。墙面为方正、规则的一整面平面墙体，位于空间视觉中心。${structure}。色彩采用${color}搭配，协调统一。文字排版：${typography}。所有文字为清晰可读的简体中文，内文内容为：${content}。照明方案为${lighting}，立体感与层次感充分展现。整体设计现代专业、高级克制、可落地实施。正视角拍摄，镜头与文化墙保持垂直，整面文化墙完整出现在画面中，比例端正。文化墙正面完全展示。`;
+
+          prompts.push(prompt);
+        }
+
+        return prompts;
+      },
+
+      render() {
+        const wrap = document.getElementById('resultWrap');
+        wrap.innerHTML = '';
+
+        const header = document.createElement('div');
+        header.className = 'result-header';
+        header.innerHTML = `
+          <div class="result-title">
+            📋 生成结果
+            <span class="result-count">${this.prompts.length} 组提示词</span>
+          </div>
+        `;
+        wrap.appendChild(header);
+
+        const grid = document.createElement('div');
+        grid.className = 'result-grid';
+
+        this.prompts.forEach((prompt, idx) => {
+          const item = document.createElement('div');
+          item.className = 'result-item';
+          item.dataset.index = idx;
+
+          item.innerHTML = `
+            <div class="result-number">
+              提示词 ${idx + 1}
+            </div>
+            <div class="result-text">${this.escape(prompt)}</div>
+            <div class="result-actions">
+              <button class="btn-copy" onclick="app.copySingle(${idx})">复制</button>
+              <button class="btn-delete" onclick="app.delete(${idx})">删除</button>
+            </div>
+          `;
+
+          grid.appendChild(item);
+        });
+
+        wrap.appendChild(grid);
+
+        const batch = document.createElement('div');
+        batch.className = 'batch-actions';
+        batch.innerHTML = `
+          <button class="btn-batch" onclick="app.copyAll()">复制全部20组</button>
+          <button class="btn-batch" onclick="app.exportTxt()">导出为文本</button>
+          <button class="btn-batch" onclick="app.clearResults()">清空结果</button>
+        `;
+        wrap.appendChild(batch);
+      },
+
+      async copySingle(idx) {
+        const btns = document.querySelectorAll('.btn-copy');
+        const btn = btns[idx];
+        btn.disabled = true;
+        
+        const result = await copyManager.copy(this.prompts[idx]);
+        
+        if (result.success) {
+          btn.classList.add('copied');
+          btn.textContent = '已复制';
+          this.toast('✓ 复制成功');
+          
+          setTimeout(() => {
+            btn.classList.remove('copied');
+            btn.innerHTML = '复制';
+            btn.disabled = false;
+          }, 2000);
+        } else if (result.needsHelp) {
+          this.toast('✓ 文本已选中，按 Ctrl+C 复制', 'warning');
+          btn.innerHTML = '已选中';
+          btn.disabled = false;
+          
+          setTimeout(() => {
+            btn.innerHTML = '复制';
+          }, 3000);
+        } else {
+          this.toast('复制失败，请使用导出功能', 'error');
+          btn.disabled = false;
+        }
+      },
+
+      async copyAll() {
+        const text = this.prompts.map((p, i) => `【提示词${i + 1}】\n${p}`).join('\n\n');
+        const result = await copyManager.copy(text);
+        
+        if (result.success) {
+          this.toast('✓ 已复制全部20组提示词');
+        } else if (result.needsHelp) {
+          this.toast('✓ 文本已选中，按 Ctrl+C 复制全部', 'warning');
+        } else {
+          this.toast('复制失败，请使用导出功能', 'error');
+        }
+      },
+
+      exportTxt() {
+        const text = this.prompts.map((p, i) => `【提示词${i + 1}】\n${p}\n`).join('\n');
+        const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `立体文化墙提示词_${Date.now()}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        this.toast('✓ 文件已下载');
+      },
+
+      delete(idx) {
+        this.prompts.splice(idx, 1);
+        this.render();
+        this.toast('已删除该提示词');
+      },
+
+      clearResults() {
+        if (confirm('确认要清空所有结果吗？')) {
+          this.prompts = [];
+          document.getElementById('resultWrap').innerHTML = '';
+          this.toast('已清空所有结果');
+        }
+      },
+
+      clear() {
+        document.getElementById('spaceInput').value = '';
+        document.getElementById('themeInput').value = '';
+        document.getElementById('contentInput').value = '';
+        document.getElementById('charCount').textContent = '0';
+        document.getElementById('clearBtn').style.display = 'none';
+        this.prompts = [];
+        document.getElementById('resultWrap').innerHTML = '';
+      },
+
+      trim(id) {
+        return document.getElementById(id).value.trim().replace(/\s+/g, ' ');
+      },
+
+      escape(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+      },
+
+      toast(msg, type = 'success') {
+        const toast = document.createElement('div');
+        toast.className = `toast ${type === 'error' ? 'error' : type === 'warning' ? 'warning' : ''}`;
+        toast.textContent = msg;
+        document.body.appendChild(toast);
+
+        setTimeout(() => {
+          toast.classList.add('hide');
+          setTimeout(() => document.body.removeChild(toast), 300);
+        }, 3000);
+      }
+    };
+
+    document.getElementById('contentInput').addEventListener('input', (e) => {
+      document.getElementById('charCount').textContent = e.target.value.length;
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.key === 'Enter') app.generate();
+    });
+  </script>
 </body>
 </html>
